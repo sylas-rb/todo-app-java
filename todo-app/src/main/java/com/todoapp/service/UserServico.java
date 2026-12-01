@@ -41,11 +41,6 @@ public class UserServico {
         userRepositorio.save(user);
     }
 
-    public List<User> encontrarTudo() {
-        return userRepositorio.findAll();
-
-    }
-
     public User encontrarPorId (Long id) {
             return userRepositorio.findById(id)
                     .orElseThrow(() -> new RecursoNaoEncontradoExcecao(id));

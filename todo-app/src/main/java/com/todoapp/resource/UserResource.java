@@ -4,13 +4,10 @@ import com.todoapp.DTO.request.UserResquestDTO;
 import com.todoapp.DTO.response.UserResponseDTO;
 import com.todoapp.service.UserServico;
 import com.todoapp.entities.User;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("/user")
@@ -21,43 +18,30 @@ public class UserResource {
         this.servico = servico;
     }
 
-    @GetMapping
-    public ResponseEntity<List<UserResponseDTO>> findAll() {
-        List<User> users = servico.encontrarTudo();
+    @GetMapping()
+    public ResponseEntity<UserResponseDTO> findById(Authentication authentication) {
 
-        List<UserResponseDTO> dto = new ArrayList<>();
-        for (User user : users) {
-            dto.add(servico.enviandoDTO(user));
-        }
-
-        return ResponseEntity.ok().body(dto);
-    }
-
-    @GetMapping(value="/{id}")
-    public ResponseEntity<UserResponseDTO> findById(@PathVariable Long id) {
-
-        User user = servico.encontrarPorId(id);
+        User user = servico.encontrarPorId(Long.parseLong(authentication.getName()));
         UserResponseDTO dto = servico.enviandoDTO(user);
 
         return ResponseEntity.ok().body(dto);
     }
 
     @PostMapping
-    public ResponseEntity<UserResponseDTO> salvar(@RequestBody UserResquestDTO dto) {
+    public ResponseEntity<UserResponseDTO> salvar(@Valid @RequestBody UserResquestDTO dto) {
         User user = new User();
 
         servico.recebendoDTO(dto, user);
         servico.salvar(user);
         UserResponseDTO retorno = servico.enviandoDTO(user);
 
-        URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(user.getId()).toUri();
-        return ResponseEntity.created(uri).body(retorno);
+        return ResponseEntity.noContent().build();
     }
 
-    @PutMapping(value="/{id}")
-    public ResponseEntity<UserResponseDTO> update(@PathVariable Long id, @RequestBody UserResquestDTO dto) {
+    @PutMapping()
+    public ResponseEntity<UserResponseDTO> update(Authentication authentication, @Valid @RequestBody UserResquestDTO dto) {
 
-        User user = servico.encontrarPorId(id);
+        User user = servico.encontrarPorId(Long.parseLong(authentication.getName()));
         servico.recebendoDTO(dto, user);
         servico.salvar(user);
         UserResponseDTO retorno = servico.enviandoDTO(user);
@@ -65,9 +49,9 @@ public class UserResource {
         return ResponseEntity.ok().body(retorno);
     }
 
-    @DeleteMapping(value="/{id}")
-    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        servico.deletar(id);
+    @DeleteMapping()
+    public ResponseEntity<Void> deleteById(Authentication authentication) {
+        servico.deletar(Long.parseLong(authentication.getName()));
         return ResponseEntity.noContent().build();
     }
 }

@@ -5,6 +5,7 @@ import com.todoapp.DTO.response.TarefaResponseDTO;
 import com.todoapp.service.TarefasServico;
 import com.todoapp.entities.Tarefa;
 import com.todoapp.service.UserServico;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +48,7 @@ public class TarefaResource {
     }
 
     @PostMapping()
-    public ResponseEntity<TarefaResponseDTO> salvar(@RequestBody TarefaResquestDTO dto, Authentication authentication) {
+    public ResponseEntity<TarefaResponseDTO> salvar(@Valid @RequestBody TarefaResquestDTO dto, Authentication authentication) {
         Tarefa tarefa = servico.recebendoDTO(null, dto, Long.parseLong(authentication.getName()));
         servico.salvar(tarefa);
         TarefaResponseDTO retorno = servico.enviandoDTO(tarefa);
@@ -57,7 +58,7 @@ public class TarefaResource {
     }
 
     @PutMapping(value="/{idTarefa}")
-    public ResponseEntity<TarefaResponseDTO>  update(@PathVariable Long idTarefa, @RequestBody TarefaResquestDTO dto, Authentication authentication) {
+    public ResponseEntity<TarefaResponseDTO>  update(@PathVariable Long idTarefa, @Valid @RequestBody TarefaResquestDTO dto, Authentication authentication) {
         Tarefa tarefa = servico.recebendoDTO(idTarefa, dto, Long.parseLong(authentication.getName()));
         servico.salvar(tarefa);
         TarefaResponseDTO retorno = servico.enviandoDTO(tarefa);
