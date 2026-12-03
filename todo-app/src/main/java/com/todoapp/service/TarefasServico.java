@@ -54,7 +54,11 @@ public class TarefasServico{
     }
 
     public void salvar(Tarefa tarefa){
-        tarefaRepositorio.save(tarefa);
+        try {
+            tarefaRepositorio.save(tarefa);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DataBaseException("Não foi possível adicionar tarefa.");
+        }
     }
 
     public List<Tarefa> encontrarTudo(Long id) {
@@ -72,7 +76,7 @@ public class TarefasServico{
                     .orElseThrow(() -> new RecursoNaoEncontradoExcecao(idTarefa));
             tarefaRepositorio.delete(tarefa);
         } catch (DataIntegrityViolationException e) {
-            throw new DataBaseException(e.getMessage());
+            throw new DataBaseException("Não foi possível remover tarefa.");
         }
     }
 }

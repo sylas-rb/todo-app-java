@@ -35,7 +35,7 @@ public class UserResource {
         servico.salvar(user);
         UserResponseDTO retorno = servico.enviandoDTO(user);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().body(retorno);
     }
 
     @PutMapping()

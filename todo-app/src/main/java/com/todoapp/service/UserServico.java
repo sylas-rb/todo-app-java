@@ -10,8 +10,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class UserServico {
     private final UserRepositorio userRepositorio;
@@ -38,7 +36,11 @@ public class UserServico {
     }
 
     public void salvar(User user){
-        userRepositorio.save(user);
+        try {
+            userRepositorio.save(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new DataBaseException(("Email já cadastrado."));
+        }
     }
 
     public User encontrarPorId (Long id) {
@@ -51,7 +53,7 @@ public class UserServico {
             User user = encontrarPorId(id);
             userRepositorio.delete(user);
         } catch (DataIntegrityViolationException ex) {
-            throw new DataBaseException(ex.getMessage());
+            throw new DataBaseException("Não foi possível remover usuário.");
         }
     }
 }
